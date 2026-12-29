@@ -1,0 +1,302 @@
+
+--[[
+    KURO'S HUB
+    Blox Fruits UI Prototype
+    Version: 1.0.0
+    Platform: Mobile / PC
+]]
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+-- Remove previous UI
+local Existing = PlayerGui:FindFirstChild("KurosHub")
+if Existing then
+    Existing:Destroy()
+end
+
+-- COLORS
+local Theme = {
+    Background = Color3.fromRGB(10, 10, 13),
+    Panel = Color3.fromRGB(18, 17, 22),
+    Sidebar = Color3.fromRGB(14, 13, 17),
+    Crimson = Color3.fromRGB(190, 30, 50),
+    BrightRed = Color3.fromRGB(255, 55, 75),
+    Text = Color3.fromRGB(245, 240, 242),
+    Muted = Color3.fromRGB(145, 140, 148),
+    Button = Color3.fromRGB(29, 25, 32)
+}
+
+-- SCREEN GUI
+local Screen = Instance.new("ScreenGui")
+Screen.Name = "KurosHub"
+Screen.ResetOnSpawn = false
+Screen.IgnoreGuiInset = true
+Screen.Parent = PlayerGui
+
+-- MAIN WINDOW
+local Main = Instance.new("Frame")
+Main.Name = "Main"
+Main.Size = UDim2.fromOffset(620, 390)
+Main.Position = UDim2.new(0.5, -310, 0.5, -195)
+Main.BackgroundColor3 = Theme.Background
+Main.BorderSizePixel = 0
+Main.ClipsDescendants = true
+Main.Visible = false
+Main.Parent = Screen
+
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 12)
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = Theme.Crimson
+MainStroke.Thickness = 1.5
+MainStroke.Parent = Main
+
+-- HEADER
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1, 0, 0, 52)
+Header.BackgroundColor3 = Theme.Panel
+Header.BorderSizePixel = 0
+Header.Parent = Main
+
+local Logo = Instance.new("TextLabel")
+Logo.Size = UDim2.new(0.7, 0, 1, 0)
+Logo.Position = UDim2.fromOffset(18, 0)
+Logo.BackgroundTransparency = 1
+Logo.Text = "KURO'S HUB"
+Logo.TextColor3 = Theme.BrightRed
+Logo.TextSize = 21
+Logo.Font = Enum.Font.GothamBold
+Logo.TextXAlignment = Enum.TextXAlignment.Left
+Logo.Parent = Header
+
+local Version = Instance.new("TextLabel")
+Version.Size = UDim2.fromOffset(90, 30)
+Version.Position = UDim2.new(1, -105, 0, 11)
+Version.BackgroundColor3 = Color3.fromRGB(45, 15, 22)
+Version.Text = "V1.0"
+Version.TextColor3 = Theme.BrightRed
+Version.TextSize = 12
+Version.Font = Enum.Font.GothamBold
+Version.Parent = Header
+Instance.new("UICorner", Version).CornerRadius = UDim.new(0, 6)
+
+-- SIDEBAR
+local Sidebar = Instance.new("Frame")
+Sidebar.Position = UDim2.fromOffset(0, 52)
+Sidebar.Size = UDim2.new(0, 155, 1, -52)
+Sidebar.BackgroundColor3 = Theme.Sidebar
+Sidebar.BorderSizePixel = 0
+Sidebar.Parent = Main
+
+local SideLayout = Instance.new("UIListLayout")
+SideLayout.Padding = UDim.new(0, 5)
+SideLayout.SortOrder = Enum.SortOrder.LayoutOrder
+SideLayout.Parent = Sidebar
+
+local SidePadding = Instance.new("UIPadding")
+SidePadding.PaddingTop = UDim.new(0, 12)
+SidePadding.PaddingLeft = UDim.new(0, 9)
+SidePadding.PaddingRight = UDim.new(0, 9)
+SidePadding.Parent = Sidebar
+
+-- CONTENT
+local Content = Instance.new("Frame")
+Content.Position = UDim2.fromOffset(155, 52)
+Content.Size = UDim2.new(1, -155, 1, -52)
+Content.BackgroundColor3 = Theme.Background
+Content.BorderSizePixel = 0
+Content.Parent = Main
+
+local PageTitle = Instance.new("TextLabel")
+PageTitle.Position = UDim2.fromOffset(20, 17)
+PageTitle.Size = UDim2.new(1, -40, 0, 30)
+PageTitle.BackgroundTransparency = 1
+PageTitle.Text = "HOME"
+PageTitle.TextColor3 = Theme.Text
+PageTitle.TextSize = 20
+PageTitle.Font = Enum.Font.GothamBold
+PageTitle.TextXAlignment = Enum.TextXAlignment.Left
+PageTitle.Parent = Content
+
+local Description = Instance.new("TextLabel")
+Description.Position = UDim2.fromOffset(20, 55)
+Description.Size = UDim2.new(1, -40, 0, 50)
+Description.BackgroundTransparency = 1
+Description.Text = "Welcome to Kuro's Hub."
+Description.TextColor3 = Theme.Muted
+Description.TextSize = 13
+Description.Font = Enum.Font.Gotham
+Description.TextXAlignment = Enum.TextXAlignment.Left
+Description.TextYAlignment = Enum.TextYAlignment.Top
+Description.Parent = Content
+
+-- PAGE DEFINITIONS
+local Pages = {
+    Home = "Welcome to Kuro's Hub. Your Blox Fruits companion.",
+    Farm = "Quest and farming progress tracker.",
+    ["Sub Farm"] = "Additional objective tracking.",
+    ["Sea Event"] = "Sea event information and tracker.",
+    Player = "Character information and statistics.",
+    Dungeon = "Dungeon progress and information.",
+    Fruit = "Fruit information and collection tracker.",
+    Teleport = "Island destination reference.",
+    Stats = "Level and mastery progress.",
+    Misc = "Additional utilities and preferences."
+}
+
+-- SIDEBAR BUTTONS
+local function CreateTab(name, order)
+    local Button = Instance.new("TextButton")
+    Button.Name = name
+    Button.Size = UDim2.new(1, 0, 0, 36)
+    Button.BackgroundColor3 = Theme.Button
+    Button.BorderSizePixel = 0
+    Button.Text = "   " .. name
+    Button.TextColor3 = Theme.Muted
+    Button.TextSize = 13
+    Button.Font = Enum.Font.GothamSemibold
+    Button.TextXAlignment = Enum.TextXAlignment.Left
+    Button.LayoutOrder = order
+    Button.Parent = Sidebar
+
+    Instance.new("UICorner", Button).CornerRadius =
+        UDim.new(0, 6)
+
+    Button.MouseButton1Click:Connect(function()
+        PageTitle.Text = string.upper(name)
+        Description.Text = Pages[name]
+
+        for _, item in ipairs(Sidebar:GetChildren()) do
+            if item:IsA("TextButton") then
+                item.BackgroundColor3 = Theme.Button
+                item.TextColor3 = Theme.Muted
+            end
+        end
+
+        Button.BackgroundColor3 = Color3.fromRGB(65, 17, 27)
+        Button.TextColor3 = Theme.BrightRed
+    end)
+end
+
+local Order = {
+    "Home",
+    "Farm",
+    "Sub Farm",
+    "Sea Event",
+    "Player",
+    "Dungeon",
+    "Fruit",
+    "Teleport",
+    "Stats",
+    "Misc"
+}
+
+for index, name in ipairs(Order) do
+    CreateTab(name, index)
+end
+
+-- OPEN / CLOSE ANIMATIONS
+local Open = false
+local Busy = false
+
+local function ToggleHub()
+    if Busy then return end
+    Busy = true
+
+    if not Open then
+        Main.Visible = true
+        Main.Size = UDim2.fromOffset(580, 350)
+        Main.BackgroundTransparency = 0.2
+
+        TweenService:Create(
+            Main,
+            TweenInfo.new(0.25, Enum.EasingStyle.Quint,
+                Enum.EasingDirection.Out),
+            {
+                Size = UDim2.fromOffset(620, 390),
+                BackgroundTransparency = 0
+            }
+        ):Play()
+
+        Open = true
+    else
+        local Animation = TweenService:Create(
+            Main,
+            TweenInfo.new(0.2, Enum.EasingStyle.Quint,
+                Enum.EasingDirection.In),
+            {
+                Size = UDim2.fromOffset(580, 350),
+                BackgroundTransparency = 0.2
+            }
+        )
+
+        Animation:Play()
+        Animation.Completed:Wait()
+        Main.Visible = false
+        Open = false
+    end
+
+    Busy = false
+end
+
+-- FLOATING TOGGLE
+local Toggle = Instance.new("TextButton")
+Toggle.Name = "HubToggle"
+Toggle.Size = UDim2.fromOffset(55, 55)
+Toggle.Position = UDim2.new(0, 20, 0.5, -27)
+Toggle.BackgroundColor3 = Theme.Crimson
+Toggle.Text = "K"
+Toggle.TextColor3 = Color3.new(1, 1, 1)
+Toggle.TextSize = 25
+Toggle.Font = Enum.Font.GothamBold
+Toggle.Parent = Screen
+
+Instance.new("UICorner", Toggle).CornerRadius =
+    UDim.new(1, 0)
+
+Toggle.MouseButton1Click:Connect(ToggleHub)
+
+-- DRAGGABLE FLOATING BUTTON
+local Dragging = false
+local DragStart
+local StartPosition
+
+Toggle.InputBegan:Connect(function(Input)
+    if Input.UserInputType == Enum.UserInputType.MouseButton1
+        or Input.UserInputType == Enum.UserInputType.Touch then
+
+        Dragging = true
+        DragStart = Input.Position
+        StartPosition = Toggle.Position
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(Input)
+    if Dragging and (
+        Input.UserInputType == Enum.UserInputType.MouseMovement
+        or Input.UserInputType == Enum.UserInputType.Touch
+    ) then
+        local Delta = Input.Position - DragStart
+
+        Toggle.Position = UDim2.new(
+            StartPosition.X.Scale,
+            StartPosition.X.Offset + Delta.X,
+            StartPosition.Y.Scale,
+            StartPosition.Y.Offset + Delta.Y
+        )
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(Input)
+    if Input.UserInputType == Enum.UserInputType.MouseButton1
+        or Input.UserInputType == Enum.UserInputType.Touch then
+        Dragging = false
+    end
+end)
+
+print("Kuro's Hub UI loaded successfully.")
